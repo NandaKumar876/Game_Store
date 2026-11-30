@@ -1,4 +1,4 @@
-## ORBIT — game store
+## ORBIT —- game store
 
 A responsive PC game storefront built with Next.js App Router, TypeScript, React, and CSS. The storefront loads its curated catalog through a dynamic API and submits demo checkout to the server for validation and price calculation.
 
