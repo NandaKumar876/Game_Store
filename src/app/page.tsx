@@ -28,13 +28,9 @@ import {
 } from "lucide-react";
 import { games, money, cover, type Game } from "@/lib/games";
 import { catalogGenres, filterGames } from "@/lib/catalog";
+import { readReceipt, type Receipt } from "@/lib/checkout";
 
 type Panel = "cart" | "wishlist" | "checkout" | "library" | null;
-type Receipt = {
-  id: string;
-  totalCents: number;
-  items: { id: number; title: string; priceCents: number }[];
-};
 const featuredIds = [1091500, 1245620, 1174180, 1551360];
 function readCollection(key: string): number[] {
   try {
@@ -212,21 +208,21 @@ export default function Home() {
         body: JSON.stringify({ ids: cart, demo: true }),
         signal: AbortSignal.timeout(10000),
       });
-      const result = await response.json();
-      if (!response.ok)
-        throw new Error(result.error || "Checkout could not be completed.");
-      setReceipt(result);
-      setLibrary((current) => [
-        ...new Set([
-          ...current,
-          ...result.items.map((item: { id: number }) => item.id),
-        ]),
-      ]);
-      setCart((current) =>
-        current.filter(
-          (id) => !result.items.some((item: { id: number }) => item.id === id),
-        ),
-      );
+      const result = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(
+          typeof result?.error === "string"
+            ? result.error
+            : "Checkout could not be completed.",
+        );
+      }
+      const order = readReceipt(result, cart);
+      if (!order) throw new Error("The server returned an invalid receipt. Please try again.");
+
+      const orderedIds = order.items.map((item) => item.id);
+      setReceipt(order);
+      setLibrary((current) => [...new Set([...current, ...orderedIds])]);
+      setCart((current) => current.filter((id) => !orderedIds.includes(id)));
       setToast("Demo complete. Your collection has been updated.");
     } catch (error) {
       setCheckoutError(
