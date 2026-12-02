@@ -1,4 +1,5 @@
 import { games } from "@/lib/games";
+import { filterGames } from "@/lib/catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -10,26 +11,16 @@ function json(data: unknown, status = 200) {
 // The curated catalog is the server's source of truth. No external API key needed.
 export function GET(request: Request) {
   const params = new URL(request.url).searchParams;
-  const query = (params.get("q") ?? "").trim().toLowerCase();
-  const genre = params.get("genre");
-  const sort = params.get("sort");
   const maxPrice = params.has("maxPrice") ? Number(params.get("maxPrice")) : Infinity;
   if (Number.isNaN(maxPrice) || maxPrice < 0) {
     return json({ error: "Choose a valid maximum price." }, 400);
   }
-  const results = games.filter(
-    (game) =>
-      (!genre || genre === "All games" || game.genre === genre) &&
-      (game.title + " " + game.genre).toLowerCase().includes(query) &&
-      game.price <= maxPrice,
-  );
-  results.sort((a, b) =>
-    sort === "low" ? a.price - b.price
-      : sort === "high" ? b.price - a.price
-        : sort === "rating" ? Number(b.rating) - Number(a.rating)
-          : sort === "discount" ? (1 - b.price / b.original) - (1 - a.price / a.original)
-            : 0,
-  );
+  const results = filterGames(games, {
+    query: params.get("q"),
+    genre: params.get("genre"),
+    sort: params.get("sort"),
+    maxPrice,
+  });
   return json({
     games: results,
     total: games.length,

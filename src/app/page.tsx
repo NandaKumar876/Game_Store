@@ -27,6 +27,7 @@ import {
   Zap,
 } from "lucide-react";
 import { games, money, cover, type Game } from "@/lib/games";
+import { filterGames } from "@/lib/catalog";
 
 type Panel = "cart" | "wishlist" | "checkout" | "library" | null;
 type Receipt = {
@@ -262,26 +263,12 @@ export default function Home() {
       .getElementById("catalog")
       ?.scrollIntoView({ behavior: motion ? "smooth" : "instant" });
   }
-  const filtered = catalog
-    .filter(
-      (g) =>
-        (genre === "All games" || g.genre === genre) &&
-        (g.title + " " + g.genre)
-          .toLowerCase()
-          .includes(query.trim().toLowerCase()) &&
-        (budget === "all" || g.price <= Number(budget)),
-    )
-    .sort((a, b) =>
-      sort === "low"
-        ? a.price - b.price
-        : sort === "high"
-          ? b.price - a.price
-          : sort === "discount"
-            ? 1 - b.price / b.original - (1 - a.price / a.original)
-            : sort === "rating"
-              ? Number(b.rating) - Number(a.rating)
-              : 0,
-    );
+  const filtered = filterGames(catalog, {
+    query,
+    genre,
+    sort,
+    maxPrice: budget === "all" ? undefined : Number(budget),
+  });
   const featured =
     catalog.find((game) => game.id === featuredIds[slide]) ?? catalog[0];
   const cartGames = catalog.filter((g) => cart.includes(g.id));
