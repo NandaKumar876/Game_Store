@@ -1,5 +1,9 @@
 import type { Game } from "./games";
 
+export function catalogGenres(catalog: readonly Game[]) {
+  return [...new Set(catalog.map((game) => game.genre))];
+}
+
 type CatalogFilters = {
   query?: string | null;
   genre?: string | null;

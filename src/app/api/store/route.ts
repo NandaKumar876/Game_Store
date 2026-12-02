@@ -1,5 +1,5 @@
 import { games } from "@/lib/games";
-import { filterGames } from "@/lib/catalog";
+import { catalogGenres, filterGames } from "@/lib/catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +24,7 @@ export function GET(request: Request) {
   return json({
     games: results,
     total: games.length,
-    genres: [...new Set(games.map((game) => game.genre))],
+    genres: catalogGenres(games),
     currency: "USD",
   });
 }

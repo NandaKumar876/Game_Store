@@ -27,7 +27,7 @@ import {
   Zap,
 } from "lucide-react";
 import { games, money, cover, type Game } from "@/lib/games";
-import { filterGames } from "@/lib/catalog";
+import { catalogGenres, filterGames } from "@/lib/catalog";
 
 type Panel = "cart" | "wishlist" | "checkout" | "library" | null;
 type Receipt = {
@@ -479,14 +479,7 @@ export default function Home() {
         </div>
         <div className="catalog-tools">
           <div className="tabs" aria-label="Game genres">
-            {[
-              "All games",
-              "RPG",
-              "Adventure",
-              "Racing",
-              "Roguelike",
-              "Simulation",
-            ].map((c) => (
+            {["All games", ...catalogGenres(catalog)].map((c) => (
               <button
                 key={c}
                 className={genre === c ? "selected" : ""}
