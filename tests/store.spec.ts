@@ -104,6 +104,11 @@ test("server catalog filters and checkout rejects invalid carts and ignores clie
   ).toEqual(["Cyberpunk 2077"]);
   const search = await request.get("/api/store?q=%20FORZA%20");
   expect((await search.json()).games).toHaveLength(1);
+  const simplifiedTitle = await request.get("/api/store?q=baldurs%20gate");
+  expect((await simplifiedTitle.json()).games).toHaveLength(1);
+  for (const price of ["", "Infinity", "-1"]) {
+    expect((await request.get("/api/store?maxPrice=" + price)).status()).toBe(400);
+  }
   expect((await request.get("/api/store?maxPrice=invalid")).status()).toBe(400);
   for (const ids of [[], [1091500, 1091500], [999], ["1091500"]]) {
     expect(
@@ -267,6 +272,7 @@ test("motion can be paused and corrupt browser storage is safe", async ({
   await page.addInitScript(() => {
     localStorage.setItem("orbit-cart", "broken-json");
     localStorage.setItem("orbit-library", '[null,999,"bad"]');
+    localStorage.setItem("orbit-wishlist", "[1145360,1145360]");
   });
   await page.goto("/");
   await page.getByRole("button", { name: "Pause motion" }).click();
@@ -280,4 +286,44 @@ test("motion can be paused and corrupt browser storage is safe", async ({
   await expect(
     page.getByText("Your next favorite is out there."),
   ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Open wishlist" }).click();
+  await expect(page.locator("dialog .cart-row")).toHaveCount(1);
+  await expect(page.locator("dialog .cart-row")).toContainText("Hades");
+});
+
+test("normalized search restores focus and catalog reset restores featured order", async ({ page }) => {
+  await page.goto("/");
+  const search = page.getByRole("textbox", { name: "Search games" });
+  await search.fill("báldurs gate");
+  await expect(page.locator(".game-title")).toHaveText("Baldur’s Gate 3");
+  await page.getByRole("button", { name: "Clear search" }).click();
+  await expect(search).toBeFocused();
+  await page.getByLabel("Sort games").selectOption("low");
+  await expect(page.locator(".game-title").first()).toHaveText("Stardew Valley");
+  await page.getByRole("button", { name: "Reset catalog" }).click();
+  await expect(page.getByLabel("Sort games")).toHaveValue("popular");
+  await expect(page.locator(".game-title").first()).toHaveText("Cyberpunk 2077");
+});
+
+test("an invalid receipt leaves the cart intact and allows a retry", async ({ page }) => {
+  await page.route("**/api/store", (route) =>
+    route.request().method() === "POST"
+      ? route.fulfill({
+          json: { id: "bad", demo: true, currency: "USD", items: [], totalCents: 0 },
+        })
+      : route.continue(),
+  );
+  await page.goto("/");
+  await page.getByRole("button", { name: "Add Hades to cart" }).click();
+  await page.getByRole("button", { name: "Cart", exact: true }).click();
+  await page.getByRole("button", { name: "Preview checkout" }).click();
+  const modal = page.getByRole("dialog");
+  await expect(modal.getByRole("button", { name: "Close dialog" })).toBeFocused();
+  await modal.getByRole("button", { name: "Complete demo order" }).click();
+  await expect(modal.getByRole("alert")).toContainText("invalid receipt");
+  await expect(modal.locator(".receipt-total")).toContainText("$12.49");
+  await page.unroute("**/api/store");
+  await modal.getByRole("button", { name: "Complete demo order" }).click();
+  await expect(modal.getByRole("heading", { name: "Your next world is waiting." })).toBeFocused();
 });
