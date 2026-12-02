@@ -68,6 +68,7 @@ export default function Home() {
   const [pageVisible, setPageVisible] = useState(true);
   const spotlight = useRef<HTMLElement>(null);
   const [query, setQuery] = useState("");
+  const searchInput = useRef<HTMLInputElement>(null);
   const [genre, setGenre] = useState("All games");
   const [sort, setSort] = useState("popular");
   const [cart, setCart] = useState<number[]>([]);
@@ -498,20 +499,30 @@ export default function Home() {
             ))}
           </div>
           <div className="search-sort">
-            <label className="search">
+            <div className="search" role="search">
               <Search size={16} />
               <input
+                ref={searchInput}
                 aria-label="Search games"
+                onKeyDown={(event) => {
+                  if (event.key === "Escape" && query) setQuery("");
+                }}
                 placeholder="Search games..."
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
               {query && (
-                <button aria-label="Clear search" onClick={() => setQuery("")}>
+                <button
+                  aria-label="Clear search"
+                  onClick={() => {
+                    setQuery("");
+                    searchInput.current?.focus();
+                  }}
+                >
                   <X size={14} />
                 </button>
               )}
-            </label>
+            </div>
             <label className="sort">
               <SlidersHorizontal size={16} />
               <select
