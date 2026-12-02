@@ -61,7 +61,9 @@ export default function Home() {
   const checkoutLock = useRef(false);
   const [motion, setMotion] = useState(true);
   const [slide, setSlide] = useState(0);
-  const [spotlightPaused, setSpotlightPaused] = useState(false);
+  const [spotlightHovered, setSpotlightHovered] = useState(false);
+  const [spotlightFocused, setSpotlightFocused] = useState(false);
+  const spotlightPaused = spotlightHovered || spotlightFocused;
   const [spotlightVisible, setSpotlightVisible] = useState(false);
   const [pageVisible, setPageVisible] = useState(true);
   const spotlight = useRef<HTMLElement>(null);
@@ -132,11 +134,11 @@ export default function Home() {
       selected
     )
       return;
-    const timer = setInterval(
+    const timer = setTimeout(
       () => setSlide((current) => (current + 1) % featuredIds.length),
       7000,
     );
-    return () => clearInterval(timer);
+    return () => clearTimeout(timer);
   }, [
     motion,
     spotlightPaused,
@@ -674,15 +676,12 @@ export default function Home() {
         data-reveal
         aria-label="Featured games"
         aria-roledescription="carousel"
-        onMouseEnter={() => setSpotlightPaused(true)}
-        onMouseLeave={() => {
-          if (!spotlight.current?.contains(document.activeElement))
-            setSpotlightPaused(false);
-        }}
-        onFocusCapture={() => setSpotlightPaused(true)}
+        onMouseEnter={() => setSpotlightHovered(true)}
+        onMouseLeave={() => setSpotlightHovered(false)}
+        onFocusCapture={() => setSpotlightFocused(true)}
         onBlurCapture={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget as Node))
-            setSpotlightPaused(false);
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+            setSpotlightFocused(false);
         }}
       >
         <div
