@@ -263,6 +263,15 @@ export default function Home() {
       .getElementById("catalog")
       ?.scrollIntoView({ behavior: motion ? "smooth" : "instant" });
   }
+  function resetFilters() {
+    setQuery("");
+    setGenre("All games");
+    setBudget("all");
+    setSort("popular");
+  }
+
+  const hasFilters =
+    query !== "" || genre !== "All games" || budget !== "all" || sort !== "popular";
   const filtered = filterGames(catalog, {
     query,
     genre,
@@ -550,16 +559,12 @@ export default function Home() {
               <RefreshCw size={16} /> Retry catalog
             </button>
           )}
-          {(query || genre !== "All games" || budget !== "all") && (
+          {hasFilters && (
             <button
               className="reset-filters"
-              onClick={() => {
-                setQuery("");
-                setGenre("All games");
-                setBudget("all");
-              }}
+              onClick={resetFilters}
             >
-              Clear filters <X size={14} />
+              Reset catalog <X size={14} />
             </button>
           )}
         </div>
@@ -655,11 +660,7 @@ export default function Home() {
             <p>Try a different title or explore another genre.</p>
             <button
               className="button secondary"
-              onClick={() => {
-                setQuery("");
-                setGenre("All games");
-                setBudget("all");
-              }}
+              onClick={resetFilters}
             >
               Reset filters
             </button>
