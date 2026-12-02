@@ -4,9 +4,9 @@ A responsive PC game storefront built with Next.js App Router, TypeScript, React
 
 ## What works
 
-- Search by title or genre; combine genre and budget filters; sort by price, rating, or discount.
+- Search by title or genre, including titles typed without accents or apostrophes. Combine genre and budget filters, sort by price, rating, or discount, and reset the catalog to featured order.
 - API-backed catalog with connection status, an offline preview, and retry.
-- Browser-persistent cart, wishlist, and demo game library.
+- Browser-persistent cart, wishlist, and demo game library. A damaged collection entry does not prevent the other collections from loading.
 - Server-validated demo checkout with a receipt, integer-cent totals, pending/error states, and retry without losing the cart.
 - Four-game spotlight with automatic rotation, manual controls, animated cover art, and camera movement.
 - Pointer parallax, nebula and meteor effects, staggered entrances, scroll reveals, card lighting, button highlights, and modal transitions.
@@ -68,4 +68,4 @@ $env:PLAYWRIGHT_CHANNEL = "msedge"
 npm run test:e2e
 ```
 
-The suite runs eight scenarios on desktop and mobile (16 cases): existing shopping flows, responsive images and sorting, API validation and price tampering, demo checkout/library persistence, checkout failure/retry, offline catalog recovery and combined filters, spotlight controls/reduced motion, and corrupt-storage/motion handling.
+The suite runs ten scenarios on desktop and mobile (20 cases), covering existing shopping flows, responsive images and sorting, API validation and price tampering, demo checkout/library persistence, checkout failure/retry, offline catalog recovery and combined filters, spotlight controls and reduced motion, independent collection recovery, normalized search and catalog reset, and malformed receipt recovery.
