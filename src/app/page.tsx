@@ -78,6 +78,7 @@ export default function Home() {
   const [selected, setSelected] = useState<Game | null>(null);
   const [toast, setToast] = useState("");
   const [nav, setNav] = useState(false);
+  const navToggle = useRef<HTMLButtonElement>(null);
   const [email, setEmail] = useState("");
   const [joined, setJoined] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -292,7 +293,15 @@ export default function Home() {
         <span className="announcement-divider">/</span> Discover your next
         obsession <ArrowUpRight size={12} />
       </div>
-      <header className="header shell">
+      <header
+        className="header shell"
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && nav) {
+            setNav(false);
+            navToggle.current?.focus();
+          }
+        }}
+      >
         <a className="brand" href="#" aria-label="Orbit home">
           <Orbit size={31} strokeWidth={1.6} />
           ORBIT<span>®</span>
@@ -300,6 +309,7 @@ export default function Home() {
         <nav
           className={nav ? "navigation mobile-open" : "navigation"}
           aria-label="Main navigation"
+          id="main-navigation"
         >
           <a href="#catalog" className="active" onClick={() => browse()}>
             Discover
@@ -356,10 +366,12 @@ export default function Home() {
             <b>{cart.length}</b>
           </button>
           <button
+            ref={navToggle}
             aria-label="Toggle navigation"
+            aria-controls="main-navigation"
             aria-expanded={nav}
             className="icon-button menu-toggle"
-            onClick={() => setNav(!nav)}
+            onClick={() => setNav((open) => !open)}
           >
             <Menu />
           </button>
