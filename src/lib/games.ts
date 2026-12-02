@@ -107,8 +107,10 @@ export const games: Game[] = [
       "Build the farm of your dreams. Raise animals, grow crops, and become a part of a welcoming community in the countryside.",
   },
 ];
-export const money = (value: number) =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
-    value,
-  );
+const usd = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+});
+export const money = (value: number) => usd.format(value);
+export const toCents = (value: number) => Math.round(value * 100);
 export const cover = (id: number) => `/games/${id}.jpg`;

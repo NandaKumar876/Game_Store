@@ -1,4 +1,4 @@
-import { games } from "@/lib/games";
+import { games, toCents } from "@/lib/games";
 import { catalogGenres, filterGames } from "@/lib/catalog";
 
 export const dynamic = "force-dynamic";
@@ -75,7 +75,7 @@ export async function POST(request: Request) {
   const items = games.filter((game) => ids.includes(game.id)).map((game) => ({
     id: game.id,
     title: game.title,
-    priceCents: Math.round(game.price * 100),
+    priceCents: toCents(game.price),
   }));
   // Ignore all client-supplied prices. Integer cents avoid floating-point totals.
   return json({

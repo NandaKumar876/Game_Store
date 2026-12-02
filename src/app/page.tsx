@@ -26,7 +26,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { games, money, cover, type Game } from "@/lib/games";
+import { games, money, cover, toCents, type Game } from "@/lib/games";
 import { catalogGenres, filterGames } from "@/lib/catalog";
 import { readReceipt, type Receipt } from "@/lib/checkout";
 
@@ -277,7 +277,7 @@ export default function Home() {
   const featured =
     catalog.find((game) => game.id === featuredIds[slide]) ?? catalog[0];
   const cartGames = catalog.filter((g) => cart.includes(g.id));
-  const total = cartGames.reduce((s, g) => s + g.price, 0);
+  const totalCents = cartGames.reduce((sum, game) => sum + toCents(game.price), 0);
   return (
     <main data-motion={motion ? "on" : "off"}>
       <a className="skip-link" href="#catalog">
@@ -931,7 +931,7 @@ export default function Home() {
                 <div className="receipt-total">
                   <span>Total · USD</span>
                   <strong>
-                    {money(receipt ? receipt.totalCents / 100 : total)}
+                    {money((receipt?.totalCents ?? totalCents) / 100)}
                   </strong>
                 </div>
               </div>
@@ -1067,7 +1067,7 @@ export default function Home() {
                 <>
                   <div className="receipt-total">
                     <span>Subtotal · USD</span>
-                    <strong>{money(total)}</strong>
+                    <strong>{money(totalCents / 100)}</strong>
                   </div>
                   <button
                     className="button primary full"
