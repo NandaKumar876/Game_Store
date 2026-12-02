@@ -82,6 +82,9 @@ export default function Home() {
   const [email, setEmail] = useState("");
   const [joined, setJoined] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
+  const dialogClose = useRef<HTMLButtonElement>(null);
+  const receiptHeading = useRef<HTMLHeadingElement>(null);
+  const dialogView = selected?.id ?? panel;
   useEffect(() => {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10000);
@@ -189,17 +192,24 @@ export default function Home() {
     return () => clearTimeout(timer);
   }, [toast]);
   useEffect(() => {
-    if (panel || selected) {
-      dialog.current?.showModal();
-      document.body.style.overflow = "hidden";
-    } else {
-      dialog.current?.close();
-      document.body.style.overflow = "";
+    const modal = dialog.current;
+    if (!modal) return;
+    if (dialogView === null) {
+      modal.close();
+      return;
     }
+
+    if (!modal.open) modal.showModal();
+    dialogClose.current?.focus();
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     return () => {
-      document.body.style.overflow = "";
+      document.body.style.overflow = previousOverflow;
     };
-  }, [panel, selected]);
+  }, [dialogView]);
+  useEffect(() => {
+    if (panel === "checkout" && receipt) receiptHeading.current?.focus();
+  }, [panel, receipt]);
   async function checkout() {
     if (checkoutLock.current || cart.length === 0) return;
     checkoutLock.current = true;
@@ -859,13 +869,17 @@ export default function Home() {
                   : "Your cart"
         }
         ref={dialog}
-        onCancel={close}
+        onCancel={(event) => {
+          event.preventDefault();
+          close();
+        }}
         onClick={(e) => {
           if (e.target === dialog.current) close();
         }}
       >
-        <div className="dialog-inner" key={selected?.id ?? panel}>
+        <div className="dialog-inner" key={dialogView}>
           <button
+            ref={dialogClose}
             className="dialog-close icon-button"
             onClick={close}
             aria-label="Close dialog"
@@ -924,7 +938,7 @@ export default function Home() {
               <div className="eyebrow muted">
                 {receipt ? "MISSION COMPLETE" : "CHECKOUT PREVIEW"}
               </div>
-              <h2>
+              <h2 ref={receiptHeading} tabIndex={-1}>
                 {receipt
                   ? "Your next world is waiting."
                   : "Ready for your next adventure?"}
