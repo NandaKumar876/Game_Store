@@ -11,8 +11,12 @@ function json(data: unknown, status = 200) {
 // The curated catalog is the server's source of truth. No external API key needed.
 export function GET(request: Request) {
   const params = new URL(request.url).searchParams;
-  const maxPrice = params.has("maxPrice") ? Number(params.get("maxPrice")) : Infinity;
-  if (Number.isNaN(maxPrice) || maxPrice < 0) {
+  const price = params.get("maxPrice");
+  const maxPrice = price === null ? undefined : Number(price);
+  if (
+    maxPrice !== undefined &&
+    (!price?.trim() || !Number.isFinite(maxPrice) || maxPrice < 0)
+  ) {
     return json({ error: "Choose a valid maximum price." }, 400);
   }
   const results = filterGames(games, {
