@@ -36,6 +36,21 @@ type Receipt = {
   items: { id: number; title: string; priceCents: number }[];
 };
 const featuredIds = [1091500, 1245620, 1174180, 1551360];
+function readCollection(key: string): number[] {
+  try {
+    const stored: unknown = JSON.parse(localStorage.getItem(key) ?? "[]");
+    if (!Array.isArray(stored)) return [];
+    return [...new Set(
+      stored.filter(
+        (id): id is number =>
+          typeof id === "number" && games.some((game) => game.id === id),
+      ),
+    )];
+  } catch {
+    return [];
+  }
+}
+
 export default function Home() {
   const [catalog, setCatalog] = useState<Game[]>(games);
   const [catalogStatus, setCatalogStatus] = useState<
@@ -154,25 +169,10 @@ export default function Home() {
     return () => observer.disconnect();
   }, [motion]);
   useEffect(() => {
-    try {
-      const c = JSON.parse(localStorage.getItem("orbit-cart") || "[]");
-      const w = JSON.parse(localStorage.getItem("orbit-wishlist") || "[]");
-      const owned = JSON.parse(localStorage.getItem("orbit-library") || "[]");
-      if (Array.isArray(owned))
-        setLibrary([
-          ...new Set(
-            owned.filter((id: number) => games.some((g) => g.id === id)),
-          ),
-        ]);
-      if (Array.isArray(c))
-        setCart([
-          ...new Set(c.filter((id: number) => games.some((g) => g.id === id))),
-        ]);
-      if (Array.isArray(w))
-        setWishlist([
-          ...new Set(w.filter((id: number) => games.some((g) => g.id === id))),
-        ]);
-    } catch {}
+    const owned = readCollection("orbit-library");
+    setLibrary(owned);
+    setCart(readCollection("orbit-cart").filter((id) => !owned.includes(id)));
+    setWishlist(readCollection("orbit-wishlist"));
     setReady(true);
   }, []);
   useEffect(() => {
